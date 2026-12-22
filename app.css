@@ -1,0 +1,18 @@
+:root{--g:#14532d;--bg:#f4f6f2;--c:#fff;--t:#1c241f;--m:#5f6b63;--l:#dfe5dd;--r:#b42318;--ok:#157347}
+@media(prefers-color-scheme:dark){:root{--bg:#101512;--c:#1a221d;--t:#e8eee9;--m:#9fada3;--l:#2e3a32;--r:#ff8a80;--ok:#6ddc9a}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--t);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{background:#14532d;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:19px;margin:0}header button{background:#ffffff22;color:#fff;width:auto;margin:0;padding:6px 12px}
+main{max-width:640px;margin:auto;padding:12px}
+section{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}small,.m{color:var(--m)}.big{font-size:30px;font-weight:700}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--l);align-items:center}.row>:last-child{text-align:right}
+.r{color:var(--r)}.ok{color:var(--ok)}
+label{display:block;font-size:13px;color:var(--m);margin-top:8px}
+input,select,button{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--l);background:var(--c);color:var(--t);min-width:0}
+button{background:#14532d;color:#fff;border:0;margin-top:10px;font-weight:600}
+button.s{background:transparent;color:var(--t);border:1px solid var(--l)}button.x{width:auto;margin:0 0 0 8px;padding:2px 9px;background:transparent;color:var(--r)}
+.bar{height:8px;background:var(--l);border-radius:9px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:var(--ok)}.bar i.over{background:var(--r)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--c);border-top:1px solid var(--l);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{margin:0;background:transparent;color:var(--m);border-radius:0;font-size:12px;padding:10px 2px}nav button.on{color:var(--ok)}nav span{display:block;font-size:20px}
+.etapa{opacity:.6}.etapa.on{opacity:1;font-weight:600}
