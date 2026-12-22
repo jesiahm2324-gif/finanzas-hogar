@@ -23,16 +23,16 @@ async function serAdmin(){const d=$("adm").value.trim();try{const c=await firmar
 async function generar(){const id=$("cod").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(id.length!==10)return alert("El código tiene 10 caracteres.");
  const c=await firmar(lee("finanzas-admin"),id);$("res").innerHTML=`<label>Clave para ${id}</label><textarea rows="3" readonly>${c}</textarea><button onclick="copiar('${c}')">Copiar clave</button>`}
 
-function pantallaPin(){puerta(`<h2>🔒 Ingresa tu PIN</h2><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><button onclick="probarPin()">Entrar</button><button class="s" onclick="olvide()">Olvidé mi PIN</button>`)}
-async function probarPin(){const [sal,h]=lee("finanzas-pin").split(".");if(await huella($("pin").value,sal)===h)return abrir();$("pin").value="";alert("PIN incorrecto.")}
+function pantallaPin(){puerta(`<h2>🔒 Ingresa tu contraseña</h2><input id="pin" class="secreto" type="text" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button onclick="probarPin()">Entrar</button><button class="s" onclick="olvide()">Olvidé mi contraseña</button>`)}
+async function probarPin(){const [sal,h]=lee("finanzas-pin").split(".");if(await huella($("pin").value,sal)===h)return abrir();$("pin").value="";alert("Contraseña incorrecta.")}
 function olvide(){if(prompt("Se BORRARÁN tus movimientos y ajustes de este teléfono. Solo podrás recuperarlos con un respaldo. Escribe BORRAR para continuar.")!=="BORRAR")return;localStorage.removeItem(K);localStorage.removeItem("finanzas-pin");location.reload()}
-async function guardarPin(){const p=$("npin").value;if(!/^\d{4,6}$/.test(p))return alert("Usa de 4 a 6 números.");if(p!==$("npin2").value)return alert("Los PIN no coinciden.");
- const sal=b64(crypto.getRandomValues(new Uint8Array(9)));pon("finanzas-pin",sal+"."+await huella(p,sal));alert("PIN activado.");render()}
-function quitarPin(){if(confirm("¿Quitar el PIN?")){localStorage.removeItem("finanzas-pin");render()}}
+async function guardarPin(){const p=$("npin").value;if(p.length<4)return alert("Usa al menos 4 letras o números.");if(p!==$("npin2").value)return alert("Las contraseñas no coinciden.");
+ const sal=b64(crypto.getRandomValues(new Uint8Array(9)));pon("finanzas-pin",sal+"."+await huella(p,sal));alert("Contraseña activada.");render()}
+function quitarPin(){if(confirm("¿Quitar la contraseña?")){localStorage.removeItem("finanzas-pin");render()}}
 
 function seccionSeguridad(sec){const hay=lee("finanzas-pin");
- let h=sec("🔒 PIN de entrada",hay?`<p>El PIN está activado.</p><button class="s" onclick="quitarPin()">Quitar PIN</button>`:
-  `<label>PIN nuevo (4 a 6 números)</label><input id="npin" type="password" inputmode="numeric" maxlength="6"><label>Repite el PIN</label><input id="npin2" type="password" inputmode="numeric" maxlength="6"><button onclick="guardarPin()">Activar PIN</button>`);
+ let h=sec("🔒 Contraseña de entrada",hay?`<p>La contraseña está activada.</p><button class="s" onclick="quitarPin()">Quitar contraseña</button>`:
+  `<label>Contraseña o PIN nuevo (4 a 20 caracteres)</label><input id="npin" class="secreto" type="text" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><label>Repítela</label><input id="npin2" class="secreto" type="text" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button onclick="guardarPin()">Activar contraseña</button>`);
  if(lee("finanzas-admin"))h+=sec("👤 Administrador: activar teléfonos",`<label>Código del otro teléfono</label><input id="cod" maxlength="14" autocapitalize="characters"><button onclick="generar()">Generar clave</button><div id="res"></div>`);
  return h}
 async function entrar(){if(!await valida(lee("finanzas-activacion"),equipo()))return pantallaActivar();render();lee("finanzas-pin")?pantallaPin():abrir()}

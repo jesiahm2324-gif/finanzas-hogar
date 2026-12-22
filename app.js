@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.4",K="finanzas-v1",RET="Retiro del fondo";
+const VERSION="1.5",K="finanzas-v1",RET="Retiro del fondo";
 const CATS=[["Fijos","Arriendo",150],["Fijos","Agua",20],["Fijos","Luz",25],["Fijos","Internet",25],["Fijos","Plan celular",15],
 ["Principales","Alimentación",180],["Principales","Transporte",70],["Principales","Salud",20],["Otros","Diversión y salidas",30],["Ahorro","Fondo de emergencia",65]];
 const base=()=>({tc:36.6243,mon:"C$",
