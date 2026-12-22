@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.2",K="finanzas-v1",RET="Retiro del fondo";
+const VERSION="1.3",K="finanzas-v1",RET="Retiro del fondo";
 const CATS=[["Fijos","Arriendo",150],["Fijos","Agua",20],["Fijos","Luz",25],["Fijos","Internet",25],["Fijos","Plan celular",15],
 ["Principales","Alimentación",180],["Principales","Transporte",70],["Principales","Salud",20],["Otros","Diversión y salidas",30],["Ahorro","Fondo de emergencia",65]];
 const base=()=>({tc:36.6243,mon:"C$",
@@ -70,7 +70,6 @@ ajustes(){const sec=(t,h)=>`<details><summary>${t}</summary>${h}</details>`;retu
  ${sec("💱 Tipo de cambio",`<input type="number" step="0.0001" min="1" value="${S.tc}" onchange="if(+this.value>0){S.tc=+this.value;guardar();render()}"><small>Oficial BCN: 36.6243. Tu banco puede aplicar otro.</small>`)}
  ${sec("🏦 Cuentas y saldo inicial",S.cuentas.map((c,i)=>`<label>Nombre (${c.m})</label><input value="${esc(c.n)}" onchange="S.cuentas[${i}].n=this.value;guardar()"><label>Saldo inicial</label><input type="number" step="0.01" value="${c.ini}" onchange="S.cuentas[${i}].ini=+this.value||0;guardar()">`).join(""))}
  ${sec("💾 Respaldo",`<small>Tus datos solo están en este teléfono. Exporta un respaldo cada semana.</small><button onclick="exportar()">Exportar respaldo</button><label>Restaurar respaldo</label><input type="file" accept=".json" onchange="importar(this.files[0])">`)}
- ${sec("✉️ Invitar a alguien",`<small>Envía el enlace de la app. Cada persona lleva sus propias cuentas y no ve las tuyas.</small><button onclick="invitar()">Enviar invitación</button>`)}
  ${sec("🔄 Versión y actualización",`<p>Versión instalada: <b>${VERSION}</b></p><button onclick="buscar()">Buscar actualización</button><p id="act" class="m"></p>`)}`}
 };
 function agregar(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
@@ -89,8 +88,6 @@ function render(){$("mon").textContent="Ver en "+(S.mon==="C$"?"US$":"C$");$("v"
 $("mon").onclick=()=>{S.mon=S.mon==="C$"?"US$":"C$";guardar();render()};
 render();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-async function invitar(){const url=location.origin+location.pathname,text="Te invito a usar Finanzas del Hogar para ordenar tu dinero en córdobas y dólares.";
- try{if(navigator.share)await navigator.share({title:"Finanzas del Hogar",text,url});else{await navigator.clipboard.writeText(text+" "+url);alert("Invitación copiada.")}}catch(e){if(e.name!=="AbortError")prompt("Copia este enlace:",url)}}
 async function buscar(){const p=$("act");p.textContent="Buscando…";
  try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const {version}=await r.json();
   if(version===VERSION){p.textContent="✅ Tienes la versión más reciente.";return}
