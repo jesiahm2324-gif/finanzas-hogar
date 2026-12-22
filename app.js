@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.1",K="finanzas-v1",RET="Retiro del fondo";
+const VERSION="1.2",K="finanzas-v1",RET="Retiro del fondo";
 const CATS=[["Fijos","Arriendo",150],["Fijos","Agua",20],["Fijos","Luz",25],["Fijos","Internet",25],["Fijos","Plan celular",15],
 ["Principales","Alimentación",180],["Principales","Transporte",70],["Principales","Salud",20],["Otros","Diversión y salidas",30],["Ahorro","Fondo de emergencia",65]];
 const base=()=>({tc:36.6243,mon:"C$",
@@ -85,11 +85,10 @@ function exportar(){const a=document.createElement("a");a.href=URL.createObjectU
 async function importar(file){try{const d=JSON.parse(await file.text());if(!Array.isArray(d.mov)||!Array.isArray(d.cuentas)||!Array.isArray(d.cats))throw 0;
  if(confirm("Esto reemplaza tus datos actuales. ¿Continuar?")){S=Object.assign(base(),d);guardar();render();alert("Respaldo restaurado.")}}catch(e){alert("Ese archivo no es un respaldo válido.")}}
 function render(){$("mon").textContent="Ver en "+(S.mon==="C$"?"US$":"C$");$("v").innerHTML=V[tab]();
- $("nav").innerHTML=[["inicio","🏠","Inicio"],["nuevo","➕","Registrar"],["plan","📊","Plan"],["aprender","🎓","Aprender"]].map(([k,i,n])=>`<button class="${k===tab?"on":""}" onclick="tab='${k}';render();scrollTo(0,0)"><span>${i}</span>${n}</button>`).join("")}
+ $("nav").innerHTML=[["inicio","🏠","Inicio"],["nuevo","➕","Registrar"],["plan","📊","Plan"],["aprender","🎓","Aprender"],["ajustes","☰","Menú"]].map(([k,i,n])=>`<button class="${k===tab?"on":""}" onclick="tab='${k}';render();scrollTo(0,0)"><span>${i}</span>${n}</button>`).join("")}
 $("mon").onclick=()=>{S.mon=S.mon==="C$"?"US$":"C$";guardar();render()};
 render();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-$("menu").onclick=()=>{tab=tab==="ajustes"?"inicio":"ajustes";render();scrollTo(0,0)};
 async function invitar(){const url=location.origin+location.pathname,text="Te invito a usar Finanzas del Hogar para ordenar tu dinero en córdobas y dólares.";
  try{if(navigator.share)await navigator.share({title:"Finanzas del Hogar",text,url});else{await navigator.clipboard.writeText(text+" "+url);alert("Invitación copiada.")}}catch(e){if(e.name!=="AbortError")prompt("Copia este enlace:",url)}}
 async function buscar(){const p=$("act");p.textContent="Buscando…";
