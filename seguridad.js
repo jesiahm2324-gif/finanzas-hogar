@@ -23,18 +23,33 @@ async function serAdmin(){const d=$("adm").value.trim();try{const c=await firmar
 async function generar(){const id=$("cod").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(id.length!==10)return alert("El código tiene 10 caracteres.");
  const c=await firmar(lee("finanzas-admin"),id);$("res").innerHTML=`<label>Clave para ${id}</label><textarea rows="3" readonly>${c}</textarea><button onclick="copiar('${c}')">Copiar clave</button>`}
 
-function pantallaPin(){puerta(`<h2>🔒 Ingresa tu contraseña</h2><input id="pin" class="secreto" type="text" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button onclick="probarPin()">Entrar</button><button class="s" onclick="olvide()">Olvidé mi contraseña</button>`)}
+// Face ID / huella mediante WebAuthn. El rostro lo comprueba el teléfono; la app nunca lo ve.
+const azar=()=>crypto.getRandomValues(new Uint8Array(32));
+const verificado=a=>(new Uint8Array(a)[32]&4)!==0;
+async function activarRostro(){if(!window.PublicKeyCredential)return alert("Este teléfono o navegador no permite usar Face ID aquí.");
+ try{const c=await navigator.credentials.create({publicKey:{challenge:azar(),rp:{name:"Finanzas del Hogar"},user:{id:azar(),name:"Finanzas del Hogar",displayName:"Finanzas del Hogar"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},timeout:60000}});
+  pon("finanzas-rostro",b64(c.rawId));localStorage.removeItem("finanzas-pin");alert("Listo. La app pedirá Face ID o huella para entrar.");render()}
+ catch(e){alert("No se activó. Comprueba que Face ID y el código del teléfono estén configurados.")}}
+async function pedirRostro(){try{const c=await navigator.credentials.get({publicKey:{challenge:azar(),allowCredentials:[{type:"public-key",id:bin(lee("finanzas-rostro"))}],userVerification:"required",timeout:60000}});
+  if(!verificado(c.response.authenticatorData))throw 0;return true}catch(e){return false}}
+async function entrarRostro(){if(await pedirRostro())abrir();else alert("No se pudo verificar. Inténtalo de nuevo.")}
+async function quitarRostro(){if(await pedirRostro()){localStorage.removeItem("finanzas-rostro");render()}}
+const bloqueable=()=>lee("finanzas-rostro")||lee("finanzas-pin");
+
+function pantallaPin(){if(lee("finanzas-rostro"))return puerta(`<h2>🔒 Finanzas del Hogar</h2><button onclick="entrarRostro()">Entrar con Face ID o huella</button><button class="s" onclick="olvide()">No puedo entrar</button>`);
+ puerta(`<h2>🔒 Ingresa tu contraseña</h2><input id="pin" class="secreto" type="text" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button onclick="probarPin()">Entrar</button><button class="s" onclick="olvide()">Olvidé mi contraseña</button>`)}
 async function probarPin(){const [sal,h]=lee("finanzas-pin").split(".");if(await huella($("pin").value,sal)===h)return abrir();$("pin").value="";alert("Contraseña incorrecta.")}
-function olvide(){if(prompt("Se BORRARÁN tus movimientos y ajustes de este teléfono. Solo podrás recuperarlos con un respaldo. Escribe BORRAR para continuar.")!=="BORRAR")return;localStorage.removeItem(K);localStorage.removeItem("finanzas-pin");location.reload()}
+function olvide(){if(prompt("Se BORRARÁN tus movimientos y ajustes de este teléfono. Solo podrás recuperarlos con un respaldo. Escribe BORRAR para continuar.")!=="BORRAR")return;localStorage.removeItem(K);localStorage.removeItem("finanzas-pin");localStorage.removeItem("finanzas-rostro");location.reload()}
 async function guardarPin(){const p=$("npin").value;if(p.length<4)return alert("Usa al menos 4 letras o números.");if(p!==$("npin2").value)return alert("Las contraseñas no coinciden.");
  const sal=b64(crypto.getRandomValues(new Uint8Array(9)));pon("finanzas-pin",sal+"."+await huella(p,sal));alert("Contraseña activada.");render()}
 function quitarPin(){if(confirm("¿Quitar la contraseña?")){localStorage.removeItem("finanzas-pin");render()}}
 
-function seccionSeguridad(sec){const hay=lee("finanzas-pin");
- let h=sec("🔒 Contraseña de entrada",hay?`<p>La contraseña está activada.</p><button class="s" onclick="quitarPin()">Quitar contraseña</button>`:
+function seccionSeguridad(sec){const hay=lee("finanzas-pin"),cara=lee("finanzas-rostro");
+ let h=sec("🙂 Face ID o huella",cara?`<p>Activado: solo se entra verificando en este teléfono.</p><button class="s" onclick="quitarRostro()">Desactivar</button>`:`<small>Sustituye a la contraseña. Si falla el rostro, el teléfono puede pedir su código.</small><button onclick="activarRostro()">Activar Face ID o huella</button>`);
+ if(!cara)h+=sec("🔒 Contraseña de entrada",hay?`<p>La contraseña está activada.</p><button class="s" onclick="quitarPin()">Quitar contraseña</button>`:
   `<label>Contraseña o PIN nuevo (4 a 20 caracteres)</label><input id="npin" class="secreto" type="text" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><label>Repítela</label><input id="npin2" class="secreto" type="text" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button onclick="guardarPin()">Activar contraseña</button>`);
  if(lee("finanzas-admin"))h+=sec("👤 Administrador: activar teléfonos",`<label>Código del otro teléfono</label><input id="cod" maxlength="14" autocapitalize="characters"><button onclick="generar()">Generar clave</button><div id="res"></div>`);
  return h}
-async function entrar(){if(!await valida(lee("finanzas-activacion"),equipo()))return pantallaActivar();render();lee("finanzas-pin")?pantallaPin():abrir()}
-let oculto=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)oculto=Date.now();else if(oculto&&Date.now()-oculto>60000&&lee("finanzas-pin")&&!document.body.classList.contains("bloqueado"))pantallaPin()});
+async function entrar(){if(!await valida(lee("finanzas-activacion"),equipo()))return pantallaActivar();render();bloqueable()?pantallaPin():abrir()}
+let oculto=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)oculto=Date.now();else if(oculto&&Date.now()-oculto>60000&&bloqueable()&&!document.body.classList.contains("bloqueado"))pantallaPin()});
 document.body.classList.add("bloqueado");entrar();
