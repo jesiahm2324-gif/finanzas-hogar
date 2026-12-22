@@ -16,3 +16,5 @@ button.s{background:transparent;color:var(--t);border:1px solid var(--l)}button.
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--c);border-top:1px solid var(--l);display:flex;padding-bottom:env(safe-area-inset-bottom)}
 nav button{margin:0;background:transparent;color:var(--m);border-radius:0;font-size:12px;padding:10px 2px}nav button.on{color:var(--ok)}nav span{display:block;font-size:20px}
 .etapa{opacity:.6}.etapa.on{opacity:1;font-weight:600}
+input[type=month],input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-height:44px}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
