@@ -1,5 +1,5 @@
 "use strict";
-const K="finanzas-v1",RET="Retiro del fondo";
+const VERSION="1.1",K="finanzas-v1",RET="Retiro del fondo";
 const CATS=[["Fijos","Arriendo",150],["Fijos","Agua",20],["Fijos","Luz",25],["Fijos","Internet",25],["Fijos","Plan celular",15],
 ["Principales","Alimentación",180],["Principales","Transporte",70],["Principales","Salud",20],["Otros","Diversión y salidas",30],["Ahorro","Fondo de emergencia",65]];
 const base=()=>({tc:36.6243,mon:"C$",
@@ -66,9 +66,12 @@ aprender(){const mf=metaFondo(),f=fondo(),neg=S.negocio.meta;
  ${neg&&datos().aho>0?`<p>Si todo el ahorro de este mes fuera para el negocio, juntarías el capital en <b>${Math.ceil(neg/conv(datos().aho,S.mon,"US$"))} meses</b>. Separa antes tu fondo de emergencia.</p>`:""}
  ${P.map((p,i)=>`<div class="row"><span>${p}</span><input type="checkbox" style="width:22px" ${S.checks[i]?"checked":""} onchange="S.checks[${i}]=this.checked;guardar()"></div>`).join("")}</section>
  <section><h2>¿Cuánto debo vender?</h2><form onsubmit="equilibrio(event)"><label>Costos fijos al mes</label><input name="f" type="number" min="0" step="0.01" required><label>Precio de venta por unidad</label><input name="p" type="number" min="0.01" step="0.01" required><label>Costo de cada unidad</label><input name="c" type="number" min="0" step="0.01" required><button>Calcular</button></form><p id="eq"></p></section>`},
-ajustes(){return `<section><h2>Tipo de cambio</h2><input type="number" step="0.0001" min="1" value="${S.tc}" onchange="if(+this.value>0){S.tc=+this.value;guardar();render()}"><small>Oficial BCN: 36.6243. Tu banco puede aplicar otro.</small></section>
- <section><h2>Cuentas y saldo inicial</h2>${S.cuentas.map((c,i)=>`<label>Nombre (${c.m})</label><input value="${esc(c.n)}" onchange="S.cuentas[${i}].n=this.value;guardar()"><label>Saldo inicial</label><input type="number" step="0.01" value="${c.ini}" onchange="S.cuentas[${i}].ini=+this.value||0;guardar()">`).join("")}</section>
- <section><h2>Respaldo</h2><small>Tus datos solo están en este teléfono. Exporta un respaldo cada semana.</small><button onclick="exportar()">Exportar respaldo</button><label>Restaurar respaldo</label><input type="file" accept=".json" onchange="importar(this.files[0])"></section>`}
+ajustes(){const sec=(t,h)=>`<details><summary>${t}</summary>${h}</details>`;return `<h2>☰ Configuración y ajustes</h2>
+ ${sec("💱 Tipo de cambio",`<input type="number" step="0.0001" min="1" value="${S.tc}" onchange="if(+this.value>0){S.tc=+this.value;guardar();render()}"><small>Oficial BCN: 36.6243. Tu banco puede aplicar otro.</small>`)}
+ ${sec("🏦 Cuentas y saldo inicial",S.cuentas.map((c,i)=>`<label>Nombre (${c.m})</label><input value="${esc(c.n)}" onchange="S.cuentas[${i}].n=this.value;guardar()"><label>Saldo inicial</label><input type="number" step="0.01" value="${c.ini}" onchange="S.cuentas[${i}].ini=+this.value||0;guardar()">`).join(""))}
+ ${sec("💾 Respaldo",`<small>Tus datos solo están en este teléfono. Exporta un respaldo cada semana.</small><button onclick="exportar()">Exportar respaldo</button><label>Restaurar respaldo</label><input type="file" accept=".json" onchange="importar(this.files[0])">`)}
+ ${sec("✉️ Invitar a alguien",`<small>Envía el enlace de la app. Cada persona lleva sus propias cuentas y no ve las tuyas.</small><button onclick="invitar()">Enviar invitación</button>`)}
+ ${sec("🔄 Versión y actualización",`<p>Versión instalada: <b>${VERSION}</b></p><button onclick="buscar()">Buscar actualización</button><p id="act" class="m"></p>`)}`}
 };
 function agregar(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
  const t={...f,tipo,id:Date.now().toString(36),monto:+f.monto,tc:S.tc};
@@ -82,7 +85,16 @@ function exportar(){const a=document.createElement("a");a.href=URL.createObjectU
 async function importar(file){try{const d=JSON.parse(await file.text());if(!Array.isArray(d.mov)||!Array.isArray(d.cuentas)||!Array.isArray(d.cats))throw 0;
  if(confirm("Esto reemplaza tus datos actuales. ¿Continuar?")){S=Object.assign(base(),d);guardar();render();alert("Respaldo restaurado.")}}catch(e){alert("Ese archivo no es un respaldo válido.")}}
 function render(){$("mon").textContent="Ver en "+(S.mon==="C$"?"US$":"C$");$("v").innerHTML=V[tab]();
- $("nav").innerHTML=[["inicio","🏠","Inicio"],["nuevo","➕","Registrar"],["plan","📊","Plan"],["aprender","🎓","Aprender"],["ajustes","⚙️","Ajustes"]].map(([k,i,n])=>`<button class="${k===tab?"on":""}" onclick="tab='${k}';render();scrollTo(0,0)"><span>${i}</span>${n}</button>`).join("")}
+ $("nav").innerHTML=[["inicio","🏠","Inicio"],["nuevo","➕","Registrar"],["plan","📊","Plan"],["aprender","🎓","Aprender"]].map(([k,i,n])=>`<button class="${k===tab?"on":""}" onclick="tab='${k}';render();scrollTo(0,0)"><span>${i}</span>${n}</button>`).join("")}
 $("mon").onclick=()=>{S.mon=S.mon==="C$"?"US$":"C$";guardar();render()};
 render();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+$("menu").onclick=()=>{tab=tab==="ajustes"?"inicio":"ajustes";render();scrollTo(0,0)};
+async function invitar(){const url=location.origin+location.pathname,text="Te invito a usar Finanzas del Hogar para ordenar tu dinero en córdobas y dólares.";
+ try{if(navigator.share)await navigator.share({title:"Finanzas del Hogar",text,url});else{await navigator.clipboard.writeText(text+" "+url);alert("Invitación copiada.")}}catch(e){if(e.name!=="AbortError")prompt("Copia este enlace:",url)}}
+async function buscar(){const p=$("act");p.textContent="Buscando…";
+ try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const {version}=await r.json();
+  if(version===VERSION){p.textContent="✅ Tienes la versión más reciente.";return}
+  p.innerHTML=`Hay una versión nueva: ${esc(version)}<button onclick="actualizar()">Actualizar ahora</button>`}
+ catch(e){p.textContent="No se pudo comprobar. Revisa tu internet."}}
+async function actualizar(){if(window.caches)for(const k of await caches.keys())if(k.startsWith("finanzas-"))await caches.delete(k);location.reload()}
