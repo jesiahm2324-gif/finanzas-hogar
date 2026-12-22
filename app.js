@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="1.3",K="finanzas-v1",RET="Retiro del fondo";
+const VERSION="1.4",K="finanzas-v1",RET="Retiro del fondo";
 const CATS=[["Fijos","Arriendo",150],["Fijos","Agua",20],["Fijos","Luz",25],["Fijos","Internet",25],["Fijos","Plan celular",15],
 ["Principales","Alimentación",180],["Principales","Transporte",70],["Principales","Salud",20],["Otros","Diversión y salidas",30],["Ahorro","Fondo de emergencia",65]];
 const base=()=>({tc:36.6243,mon:"C$",
@@ -70,6 +70,7 @@ ajustes(){const sec=(t,h)=>`<details><summary>${t}</summary>${h}</details>`;retu
  ${sec("💱 Tipo de cambio",`<input type="number" step="0.0001" min="1" value="${S.tc}" onchange="if(+this.value>0){S.tc=+this.value;guardar();render()}"><small>Oficial BCN: 36.6243. Tu banco puede aplicar otro.</small>`)}
  ${sec("🏦 Cuentas y saldo inicial",S.cuentas.map((c,i)=>`<label>Nombre (${c.m})</label><input value="${esc(c.n)}" onchange="S.cuentas[${i}].n=this.value;guardar()"><label>Saldo inicial</label><input type="number" step="0.01" value="${c.ini}" onchange="S.cuentas[${i}].ini=+this.value||0;guardar()">`).join(""))}
  ${sec("💾 Respaldo",`<small>Tus datos solo están en este teléfono. Exporta un respaldo cada semana.</small><button onclick="exportar()">Exportar respaldo</button><label>Restaurar respaldo</label><input type="file" accept=".json" onchange="importar(this.files[0])">`)}
+ ${seccionSeguridad(sec)}
  ${sec("🔄 Versión y actualización",`<p>Versión instalada: <b>${VERSION}</b></p><button onclick="buscar()">Buscar actualización</button><p id="act" class="m"></p>`)}`}
 };
 function agregar(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
